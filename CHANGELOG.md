@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.14.0](https://github.com/getmilpa/core/compare/v0.13.0...v0.14.0) (2026-12-13)
+
+
+### Features
+
+* add AbstractPlugin base class and align PluginMetadata capability PHPDocs ([#43](https://github.com/getmilpa/core/issues/43)) ([d102c93](https://github.com/getmilpa/core/commit/d102c93293113a0d40780efe7f915f236ca639e5))
+
 ## [0.13.0](https://github.com/getmilpa/core/compare/v0.12.0...v0.13.0) (2026-11-04)
 
 
