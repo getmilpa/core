@@ -58,7 +58,7 @@
           "core.contracts",
           "event.dispatcher"
         ],
-        "briefing": "The shared vocabulary of contracts this app is built on.",
+        "briefing": "Core contracts (milpa/core) are autoloaded. Plugins extend Milpa\\Support\\AbstractPlugin (protected readonly DIContainerInterface $container; no-op lifecycle hooks — override boot() as needed) with #[Milpa\\Attributes\\PluginMetadata(version: '1.0.0', author: '...', site: '...', name: '<name>', type: 'Service'|'Web'|'CLI'|'Mixed')]. Shared primitives: Milpa\\Interfaces\\Event\\MilpaEventDispatcherInterface (dispatch(string $eventName, array $payload = [], bool $async = false), subscribe(string $eventName, callable $handler, int $priority = 0)), Milpa\\Interfaces\\Clock (now(): string, instant(): DateTimeImmutable; Milpa\\Support\\SystemClock / FixedClock), trait Milpa\\Support\\UuidGenerator (self::generateUuid()).",
         "contracts": {
           "core.contracts": "Milpa\\Interfaces\\Plugin\\PluginInterface",
           "event.dispatcher": "Milpa\\Interfaces\\Event\\MilpaEventDispatcherInterface"
