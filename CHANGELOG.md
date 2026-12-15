@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.15.1](https://github.com/getmilpa/core/compare/v0.15.0...v0.15.1) (2026-12-15)
+
+
+### Bug Fixes
+
+* **briefing:** clarify PluginMetadata import and registerService in capability briefing ([#48](https://github.com/getmilpa/core/issues/48)) ([aac461b](https://github.com/getmilpa/core/commit/aac461b6999e333eb50e3fcc7f3e23c511a20983))
+
 ## [0.15.0](https://github.com/getmilpa/core/compare/v0.14.0...v0.15.0) (2026-12-14)
 
 
