@@ -20,18 +20,8 @@ use Milpa\Enums\ListenerPriority;
 /**
  * Marks a class as a declarative business rule.
  *
- * Generic attribute to annotate a business rule with its event, the entities it
- * applies to, and its execution priority. Note: the runtime that consumed this
- * attribute (RuleScanner) was removed as incomplete; the attribute is kept as an
- * inert primitive for future use.
- *
- * @example
- * #[BusinessRule(
- *     event: 'pre.operation',
- *     entities: [SomeEntity::class],
- *     priority: ListenerPriority::HIGH
- * )]
- * class SomeCondition { ... }
+ * @deprecated Since 0.16.0 (greenhouse decisions/0650): no Milpa runtime scans `#[BusinessRule]`;
+ *             express domain rules as explicit operations, value objects, or state machines.
  *
  * @package Milpa\Attributes
  */

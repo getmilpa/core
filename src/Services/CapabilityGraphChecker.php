@@ -52,6 +52,9 @@ use Milpa\Exceptions\Plugin\PluginDependencyException;
  * malformed-record failure is the ingestion layer's job
  * ({@see \Milpa\ValueObjects\Capability\CapabilityProvision::fromArray()}),
  * not this check's.
+ *
+ * @deprecated Since 0.16.0 (greenhouse decisions/0650): superseded by `milpa/resolver`
+ *             (`ArchitectureResolver`). Retained for backward compatibility with legacy hosts.
  */
 final class CapabilityGraphChecker
 {

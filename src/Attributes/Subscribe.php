@@ -21,20 +21,9 @@ use Milpa\Enums\ListenerPriority;
 /**
  * Marks a class or method as an event subscriber.
  *
- * Can be applied to:
- * - Classes: The class becomes a listener, method specified by $method parameter
- * - Methods: The method becomes the event handler
- *
- * @example Class-level subscription:
- * #[Subscribe(event: ActionExecutedEvent::class, method: 'onActionExecuted')]
- * class RenderLayoutListener { ... }
- * @example Method-level subscription:
- * class MyListener {
- *     #[Subscribe(event: 'pre.operation', priority: ListenerPriority::HIGH)]
- *     public function onPreOperation(PreOperationEvent $event): void { ... }
- * }
- * @example Explicit dispatcher selection:
- * #[Subscribe(event: 'ai.tool.invoked', dispatcher: DispatcherType::MILPA)]
+ * @deprecated Since 0.16.0 (greenhouse decisions/0650): no Milpa runtime scans `#[Subscribe]`;
+ *             implement {@see \Milpa\Interfaces\Event\EventSubscriberInterface} or subscribe
+ *             explicitly via {@see \Milpa\Interfaces\Event\MilpaEventDispatcherInterface::subscribe()}.
  *
  * @package Milpa\Attributes
  */

@@ -31,6 +31,9 @@ namespace Milpa\Interfaces\Plugin;
  * kind than plugin-versioned migrations (`Version_X_Y_Z.php`, see
  * {@see \Milpa\Interfaces\PluginMigrationInterface}), which sort by
  * semver instead.
+ *
+ * @deprecated Since 0.16.0 (greenhouse decisions/0650): superseded by
+ *             `Milpa\Plugin\Contracts\PluginMigrationInterface` and `Milpa\Sql\MigrationInterface`.
  */
 interface MigrationInterface
 {

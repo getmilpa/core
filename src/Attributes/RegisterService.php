@@ -19,20 +19,9 @@ use Attribute;
 /**
  * Marks a class as a service to be auto-registered in the DI container.
  *
- * A service scanner discovers classes carrying this attribute, instantiates
- * each one (honoring {@see $factory} and {@see $dependencies}), and registers
- * the resulting instance through
- * {@see \Milpa\Interfaces\Di\DIContainerInterface::registerService()}.
- * Because a concrete instance is registered, the service is effectively a
- * singleton (one shared instance); an explicit `registerService()` for the same
- * id takes precedence over `resolve()` autowiring.
- *
- * @example
- * #[RegisterService(
- *     id: ApiAuthMiddleware::class,
- *     dependencies: [EntityManagerInterface::class]
- * )]
- * class ApiAuthMiddleware { ... }
+ * @deprecated Since 0.16.0 (greenhouse decisions/0650): no Milpa runtime scans `#[RegisterService]`;
+ *             register services explicitly inside `PluginInterface::register()` using
+ *             {@see \Milpa\Interfaces\Di\DIContainerInterface::registerService()}.
  *
  * @package Milpa\Attributes
  */
