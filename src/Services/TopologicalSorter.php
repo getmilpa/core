@@ -22,6 +22,8 @@ use RuntimeException;
  * A generic, dependency-free graph utility: the caller supplies the node set and the directed
  * edges, and gets back the nodes in a valid topological order (dependency-first). Edges that
  * reference nodes outside the given set are ignored, so a partial graph sorts cleanly.
+ *
+ * @deprecated Since 0.16.0 (greenhouse decisions/0650): superseded by `milpa/resolver` graph planning.
  */
 final class TopologicalSorter
 {
