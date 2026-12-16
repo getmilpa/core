@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.16.0](https://github.com/getmilpa/core/compare/v0.15.1...v0.16.0) (2026-12-16)
+
+
+### Features
+
+* **support:** add canonical RootResolver, SecretFiles, and CanonicalJson; deprecate inert attributes and legacy graph/migration classes ([#50](https://github.com/getmilpa/core/issues/50)) ([b7092ee](https://github.com/getmilpa/core/commit/b7092eecec230a66c38e3fb8f267f96fff78a290))
+
 ## [0.15.1](https://github.com/getmilpa/core/compare/v0.15.0...v0.15.1) (2026-12-15)
 
 
