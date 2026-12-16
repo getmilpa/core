@@ -43,8 +43,13 @@ final class SecretFilesTest extends TestCase
         self::assertFalse(SecretFiles::isSecret('src/App.php'));
     }
 
-    public function testWithheldFromCopyCoversBearerNonBearerEphemeralAndExtra(): void
+    public function testWithheldFromCopyAndWithheldUnderCoverAllProtectedPaths(): void
     {
+        file_put_contents($this->root . '/.env', 'SECRET=1');
+        mkdir($this->root . '/nested', 0o700, true);
+        file_put_contents($this->root . '/nested/auth.json', '{}');
+        symlink($this->root . '/.env', $this->root . '/env-link');
+
         self::assertTrue(SecretFiles::withheldFromCopy('.env'));
         self::assertTrue(SecretFiles::withheldFromCopy('var/passkey/sessions.json'));
         self::assertTrue(SecretFiles::withheldFromCopy('storage/confirm-tokens.json'));
@@ -52,14 +57,25 @@ final class SecretFilesTest extends TestCase
         self::assertTrue(SecretFiles::withheldFromCopy('storage/authorizations/abc.json'));
         self::assertTrue(SecretFiles::withheldFromCopy('storage/standing/book.jsonl', ['storage/standing/book.jsonl']));
         self::assertFalse(SecretFiles::withheldFromCopy('src/App.php'));
+
+        $withheld = SecretFiles::withheldUnder($this->root, ['storage/standing/book.jsonl']);
+        self::assertContains('.env', $withheld);
+        self::assertContains('nested/auth.json', $withheld);
+        self::assertContains('var/passkey/sessions.json', $withheld);
+        self::assertContains('storage/standing/book.jsonl', $withheld);
+        self::assertContains('storage/authorizations', $withheld);
     }
 
-    public function testSecretInodesCoverHardlinksToBearerAndAuthorityStores(): void
+    public function testSecretInodesExistingUnderAndTrialsHoldingASecret(): void
     {
         mkdir($this->root . '/var/passkey', 0o700, true);
         mkdir($this->root . '/storage', 0o700, true);
         mkdir($this->root . '/src', 0o700, true);
+        mkdir($this->root . '/var/trials/t-dirty/copy', 0o700, true);
+        mkdir($this->root . '/var/trials/t-clean/copy', 0o700, true);
 
+        file_put_contents($this->root . '/.env', 'A=1');
+        file_put_contents($this->root . '/var/trials/t-dirty/copy/.env.local', 'LEAK=1');
         $passkeyFile = $this->root . '/var/passkey/sessions.json';
         $confirmFile = $this->root . '/storage/confirm-tokens.json';
         $tokensFile = $this->root . '/storage/tokens.json';
@@ -75,11 +91,14 @@ final class SecretFilesTest extends TestCase
         $inodes = SecretFiles::secretInodes($this->root);
         self::assertTrue(SecretFiles::identityInSet($inodes, (int) $st['dev'], (int) $st['ino']));
         self::assertFalse(SecretFiles::identityInSet($inodes, (int) $st['dev'] + 999, (int) $st['ino']));
+        self::assertSame([], SecretFiles::secretInodes($this->root . '/missing'));
 
         $existing = SecretFiles::existingUnder($this->root);
         self::assertContains($passkeyFile, $existing);
         self::assertContains($confirmFile, $existing);
         self::assertContains($tokensFile, $existing);
+        self::assertContains($this->root . '/var/trials/t-dirty/copy/.env.local', $existing);
+        self::assertSame(['t-dirty'], SecretFiles::trialsHoldingASecret($this->root));
     }
 
     private function removeTree(string $dir): void
@@ -92,7 +111,11 @@ final class SecretFilesTest extends TestCase
                 continue;
             }
             $path = $dir . '/' . $entry;
-            is_dir($path) ? $this->removeTree($path) : unlink($path);
+            if (is_link($path) || !is_dir($path)) {
+                unlink($path);
+            } else {
+                $this->removeTree($path);
+            }
         }
         rmdir($dir);
     }

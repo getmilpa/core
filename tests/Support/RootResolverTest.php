@@ -42,4 +42,48 @@ final class RootResolverTest extends TestCase
         $resolved = (new RootResolver())->resolve();
         self::assertFileExists($resolved . '/composer.json');
     }
+
+    public function testWalksUpFromCwdWhenComposerRootIsUnavailable(): void
+    {
+        $base = sys_get_temp_dir() . '/milpa-core-walk-' . bin2hex(random_bytes(4));
+        $nested = $base . '/src/Sub';
+        mkdir($nested, 0o700, true);
+        file_put_contents($base . '/composer.json', '{}');
+
+        try {
+            $resolver = new RootResolver(
+                explicitRoot: null,
+                composerRoot: static fn (): ?string => '',
+                cwd: static fn (): string => $nested,
+            );
+            self::assertSame($base, $resolver->resolve());
+        } finally {
+            unlink($base . '/composer.json');
+            rmdir($nested);
+            rmdir($base . '/src');
+            rmdir($base);
+        }
+    }
+
+    public function testThrowsWhenAllThreeResolutionTiersFail(): void
+    {
+        $this->expectException(RootNotFoundException::class);
+        $resolver = new RootResolver(
+            explicitRoot: null,
+            composerRoot: static fn (): ?string => null,
+            cwd: static fn (): ?string => null,
+        );
+        $resolver->resolve();
+    }
+
+    public function testThrowsWhenCwdWalkReachesFilesystemRootWithoutComposerJson(): void
+    {
+        $this->expectException(RootNotFoundException::class);
+        $resolver = new RootResolver(
+            explicitRoot: null,
+            composerRoot: static fn (): ?string => null,
+            cwd: static fn (): string => '/',
+        );
+        $resolver->resolve();
+    }
 }

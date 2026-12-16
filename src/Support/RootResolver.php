@@ -30,8 +30,24 @@ use Milpa\Exceptions\RootNotFoundException;
  */
 final class RootResolver
 {
-    public function __construct(private readonly ?string $explicitRoot = null)
-    {
+    /** @var ?\Closure(): ?string */
+    private readonly ?\Closure $composerRoot;
+
+    /** @var ?\Closure(): ?string */
+    private readonly ?\Closure $cwd;
+
+    /**
+     * @param ?string              $explicitRoot Explicit host root directory (tier 1).
+     * @param ?callable(): ?string $composerRoot Optional override for Composer root resolution (tier 2).
+     * @param ?callable(): ?string $cwd          Optional override for working directory lookup (tier 3).
+     */
+    public function __construct(
+        private readonly ?string $explicitRoot = null,
+        ?callable $composerRoot = null,
+        ?callable $cwd = null,
+    ) {
+        $this->composerRoot = $composerRoot !== null ? $composerRoot(...) : null;
+        $this->cwd = $cwd !== null ? $cwd(...) : null;
     }
 
     /**
@@ -55,21 +71,25 @@ final class RootResolver
             return $viaWalk;
         }
 
+        $current = $this->currentDir();
         throw new RootNotFoundException(
             'Could not resolve the Milpa host application root: no explicit root was given, '
             . 'Composer\\InstalledVersions is unavailable or reports no root package install_path, '
-            . 'and no composer.json was found walking up from ' . (getcwd() ?: '(unknown cwd)'),
+            . 'and no composer.json was found walking up from ' . ($current ?? '(unknown cwd)'),
         );
     }
 
     private function fromInstalledVersions(): ?string
     {
-        if (!class_exists(InstalledVersions::class)) {
+        if ($this->composerRoot !== null) {
+            $root = ($this->composerRoot)();
+        } elseif (class_exists(InstalledVersions::class)) {
+            $root = InstalledVersions::getRootPackage()['install_path'];
+        } else {
             return null;
         }
 
-        $root = InstalledVersions::getRootPackage()['install_path'];
-        if ($root === '') {
+        if ($root === null || $root === '') {
             return null;
         }
 
@@ -80,8 +100,8 @@ final class RootResolver
 
     private function fromCwdWalk(): ?string
     {
-        $dir = getcwd();
-        if ($dir === false) {
+        $dir = $this->currentDir();
+        if ($dir === null) {
             return null;
         }
 
@@ -95,6 +115,17 @@ final class RootResolver
             }
             $dir = $parent;
         }
+    }
+
+    private function currentDir(): ?string
+    {
+        if ($this->cwd !== null) {
+            return ($this->cwd)();
+        }
+
+        $dir = getcwd();
+
+        return $dir !== false ? $dir : null;
     }
 
     private function realOrFail(string $path, string $source): string
