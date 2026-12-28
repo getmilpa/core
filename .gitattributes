@@ -1,1 +1,8 @@
 /tests export-ignore
+/scripts export-ignore
+/.github export-ignore
+/.githooks export-ignore
+/tools/coverage-floor.php export-ignore
+/tools/gen-docs.php export-ignore
+/tools/validate-docblocks.php export-ignore
+/tools/verify-attribution.php export-ignore
